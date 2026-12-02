@@ -103,9 +103,9 @@ def _terminate_process(process) -> None:
     else:
         process.join(timeout=0.5)
     try:
-        if process.pid:
+        if process.pid and hasattr(os, "WNOHANG"):
             os.waitpid(process.pid, os.WNOHANG)
-    except OSError:
+    except (OSError, AttributeError):
         pass
 
 

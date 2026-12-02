@@ -88,6 +88,7 @@ def add_amo(group, cnf: CNF, encoding="pairwise") -> None:
     )
     for clause in result.clauses:
         cnf.append(clause)
+    cnf.nv = max(cnf.nv, result.nv)
 
 
 def _add_exactly(cnf: CNF, lits, bound: int, encoding) -> None:
@@ -97,6 +98,7 @@ def _add_exactly(cnf: CNF, lits, bound: int, encoding) -> None:
     )
     for clause in result.clauses:
         cnf.append(clause)
+    cnf.nv = max(cnf.nv, result.nv)
 
 
 def _vertex_order(graph: Graph):
@@ -165,6 +167,7 @@ def build_pairwise_cnf(graph: Graph, bound: int, break_symmetry: bool = False,
     cnf = CNF()
     if n == 0:
         return cnf
+    cnf.nv = n * n
 
     for i in range(1, n + 1):
         group = [var_encode(label, i, n) for label in range(1, n + 1)]
@@ -242,6 +245,7 @@ def build_order_cnf(graph: Graph, bound: int, break_symmetry: bool = False,
     cnf = CNF()
     if n == 0:
         return cnf
+    cnf.nv = n * n
 
     order = {}
     for i in range(1, n + 1):

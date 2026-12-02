@@ -148,3 +148,15 @@ def test_order_cardinality_variants():
         cnf = build_cnf(graph, 1, encoding="order", card_encoding=card)
         sat, _ = solve(cnf)
         assert sat
+
+
+@pytest.mark.parametrize("amo", ["pairwise", "seqcounter", "totalizer"])
+def test_amo_variants_match_bruteforce_and_nv(amo):
+    for graph in [path_graph(5), cycle_graph(6), star_graph(5)]:
+        optimum = brute_min_bandwidth(graph)
+        for bound in range(0, graph.get_vertex_count() // 2 + 1):
+            cnf = build_cnf(graph, bound, encoding="pairwise", amo_encoding=amo)
+            used = max((abs(l) for c in cnf.clauses for l in c), default=0)
+            assert cnf.nv >= used
+            sat, _ = solve(cnf)
+            assert sat == (bound >= optimum), (graph.name, amo, bound)
